@@ -67,7 +67,7 @@ To skip one line of code, add a comment containing `envtruth-ignore`. To mark a 
 | Elixir | `System.get_env`, `System.fetch_env` |
 | Docker Compose | `${NAME}`, `$NAME` |
 
-Missing yours? [Adding a language](CONTRIBUTING.md) takes about ten lines.
+Missing yours? [Adding a language](CONTRIBUTING.md) takes about ten lines, and [these ones are waiting for someone](https://github.com/felhome2020-oss/envtruth/issues?q=is%3Aopen+label%3A%22good+first+issue%22). First-time contributors are welcome.
 
 ## Use it from code
 
