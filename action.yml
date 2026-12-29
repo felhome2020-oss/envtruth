@@ -1,0 +1,22 @@
+name: envtruth
+description: Check that .env.example lists every environment variable your code reads
+branding:
+  icon: check-circle
+  color: green
+inputs:
+  path:
+    description: Folder to check
+    default: .
+  args:
+    description: Extra command line options, such as "--strict --ignore AWS_*"
+    default: ''
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_ARGS: ${{ inputs.args }}
+      run: |
+        set -f # keep patterns such as AWS_* literal
+        node "$GITHUB_ACTION_PATH/cli.js" "$INPUT_PATH" $INPUT_ARGS
