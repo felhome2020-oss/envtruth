@@ -11,6 +11,7 @@ Checks that .env.example lists every environment variable your code reads.
   --example <file>   example file, relative to path (default: .env.example)
   --ignore <names>   comma-separated names to skip; a trailing * matches a prefix
   --exclude <paths>  comma-separated files or folders to skip, relative to path
+  --include-tests    also require variables that only test files read
   --fix              add the missing variables to the example file, with empty values
   --strict           also fail on documented variables that nothing reads
   --json             print the full result as JSON
@@ -29,6 +30,7 @@ function main() {
       example: { type: 'string' },
       ignore: { type: 'string', multiple: true },
       exclude: { type: 'string', multiple: true },
+      'include-tests': { type: 'boolean' },
       fix: { type: 'boolean' },
       strict: { type: 'boolean' },
       json: { type: 'boolean' },
@@ -44,7 +46,12 @@ function main() {
   const root = positionals[0] ?? '.';
   if (!existsSync(root) || !statSync(root).isDirectory()) throw new Error(`${root} is not a folder`);
 
-  const result = check(root, { example: opt.example, ignore: list(opt.ignore), exclude: list(opt.exclude) });
+  const result = check(root, {
+    example: opt.example,
+    ignore: list(opt.ignore),
+    exclude: list(opt.exclude),
+    includeTests: opt['include-tests'],
+  });
   const { example, missing, unused, dynamic } = result;
   const examplePath = join(root, example);
 
