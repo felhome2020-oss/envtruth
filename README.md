@@ -7,7 +7,7 @@
 envtruth reads your code, compares it with `.env.example`, and fails the build when they disagree.
 
 ```console
-$ npx github:felhome2020-oss/envtruth
+$ npx envtruth
 envtruth: 2 files scanned, 3 variables read
 
 Missing from .env.example (2)
