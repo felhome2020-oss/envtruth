@@ -43,6 +43,7 @@ Missing variables show up as annotations on the lines that read them. `path` che
 | --- | --- |
 | `--fix` | Adds the missing variables to the example file, with empty values |
 | `--strict` | Also fails on documented variables that nothing reads |
+| `--include-tests` | Also requires variables that only test files read; they are skipped by default |
 | `--ignore A,B_*` | Skips these names; a trailing `*` matches a prefix |
 | `--exclude a,b/c` | Skips these files or folders |
 | `--example <file>` | Uses another example file. By default it looks for `.env.example`, `.env.sample`, `.env.template` and `.env.dist` |
