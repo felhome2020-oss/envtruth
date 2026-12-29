@@ -81,6 +81,22 @@ test('compares code with the example file', () => {
   assert.deepEqual(result.unused, [{ name: 'OLD', line: 2 }]);
 });
 
+test('variables read only by tests are neither missing nor unused', () => {
+  const root = project({
+    '.env.example': 'E2E_USER=\n',
+    'src/a.test.ts': 'process.env.ONE; process.env[key]',
+    'tests/login.js': 'process.env.E2E_USER',
+    'pkg/b_test.go': 'os.Getenv("TWO")',
+    'test_c.py': 'os.getenv("THREE")',
+    'src/latest.js': 'process.env.REAL',
+  });
+  const names = (options) => check(root, options).missing.map((m) => m.name);
+  assert.deepEqual(names(), ['REAL']);
+  assert.deepEqual(check(root).unused, []);
+  assert.deepEqual(check(root).dynamic, []);
+  assert.deepEqual(names({ includeTests: true }), ['ONE', 'REAL', 'THREE', 'TWO']);
+});
+
 test('cli: exit codes, --fix, --strict and --json', () => {
   const root = project({ '.env.example': 'OLD=1', 'a.js': 'process.env.NEW' });
   const first = run(root);
