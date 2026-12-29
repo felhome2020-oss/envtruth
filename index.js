@@ -86,6 +86,10 @@ const SKIP_DIRS = new Set(
 );
 const EXAMPLES = ['.env.example', '.env.sample', '.env.template', '.env.dist'];
 const MAX_BYTES = 1024 * 1024;
+const TESTS = new RegExp(
+  '(^|/)(tests?|specs?|e2e|fixtures|cypress|playwright|__(tests|mocks|fixtures)__)/|' +
+    '[._](test|spec|e2e|cy)\\.\\w+$|(^|/)(test_[^/]*|conftest)\\.py$',
+);
 
 /** Variables set by the OS, the runtime or CI, which nobody documents. */
 export const BUILTIN = (
@@ -163,7 +167,7 @@ function* walk(dir, root, exclude) {
 }
 
 /** Compare the variables a project reads with the ones its example file documents. */
-export function check(root = '.', { example, ignore = [], exclude = [] } = {}) {
+export function check(root = '.', { example, ignore = [], exclude = [], includeTests = false } = {}) {
   const exampleName = example ?? EXAMPLES.find((name) => existsSync(join(root, name))) ?? EXAMPLES[0];
   if (isSecretFile(exampleName)) throw new Error(`refusing to open ${exampleName}: it may hold real secrets`);
   const examplePath = join(root, exampleName);
@@ -175,18 +179,24 @@ export function check(root = '.', { example, ignore = [], exclude = [] } = {}) {
     patterns.some((p) => (p.endsWith('*') ? name.startsWith(p.slice(0, -1)) : p === name));
 
   const used = new Map();
+  const inTests = new Set(); // read by tests only: never missing, never unused
   const dynamic = [];
   let files = 0;
   const skip = exclude.map((e) => e.replace(/^\.\//, '').replace(/\/+$/, ''));
   for (const { path, rel } of walk(root, root, skip)) {
     files += 1;
+    const isTest = !includeTests && TESTS.test(rel);
     const found = extract(readFileSync(path, 'utf8'), rel);
     for (const { name, line } of found.reads) {
       if (ignored(name)) continue;
+      if (isTest) {
+        inTests.add(name);
+        continue;
+      }
       if (!used.has(name)) used.set(name, []);
       used.get(name).push({ file: rel, line });
     }
-    for (const line of found.dynamic) dynamic.push({ file: rel, line });
+    if (!isTest) for (const line of found.dynamic) dynamic.push({ file: rel, line });
   }
 
   const byName = (a, b) => (a.name < b.name ? -1 : 1);
@@ -199,7 +209,7 @@ export function check(root = '.', { example, ignore = [], exclude = [] } = {}) {
       .map(([name, locations]) => ({ name, locations }))
       .sort(byName),
     unused: [...documented]
-      .filter(([name, d]) => !d.optional && !used.has(name) && !ignored(name))
+      .filter(([name, d]) => !d.optional && !used.has(name) && !inTests.has(name) && !ignored(name))
       .map(([name, d]) => ({ name, line: d.line }))
       .sort(byName),
     dynamic,
