@@ -1,0 +1,14 @@
+{
+  "name": "envtruth",
+  "version": "0.1.0",
+  "description": "Check that .env.example lists every environment variable your code reads. Many languages, zero dependencies.",
+  "type": "module",
+  "bin": { "envtruth": "cli.js" },
+  "exports": "./index.js",
+  "files": ["cli.js", "index.js"],
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=20" },
+  "keywords": ["env", "dotenv", "env-example", "environment-variables", "lint", "ci", "cli"],
+  "repository": { "type": "git", "url": "git+https://github.com/felhome2020-oss/envtruth.git" },
+  "license": "MIT"
+}
